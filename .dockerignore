@@ -1,0 +1,8 @@
+# Send only the Django app to the builder.
+*
+!ach/
+!config/
+!manage.py
+!pyproject.toml
+!uv.lock
+**/__pycache__
