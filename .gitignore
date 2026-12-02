@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local data
+db.sqlite3
+db.sqlite3-journal
+.env
+staticfiles/
+
+# Legacy PHP app (lives in the original repo)
+*.php
+.htaccess
+ajax/
+auth/
+code/
+css/
+help/
+images/
+js/
+parts/
+db.sql
+robots.txt
+README

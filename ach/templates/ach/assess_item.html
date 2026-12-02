@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Rate: {{ evidence.name }} · {{ project.title }}{% endblock %}
+{% block content %}
+{% include "ach/_project_head.html" with tab="personal" %}
+
+<form method="post">
+{% csrf_token %}
+<div class="assess">
+  <div>
+    <div class="progress" aria-hidden="true"><span style="width: {% widthratio progress.items_done progress.items_total 100 %}%"></span></div>
+    <p class="help-text">Item {{ position }} of {{ progress.items_total }} · {{ progress.items_done }} complete{% if not first_pass_done %} · first pass{% endif %}</p>
+
+    <div class="evidence-card">
+      <p class="help-text" style="margin:0">Evidence #{{ evidence.number }}{% if evidence.type %} · {{ evidence.get_type_display }}{% endif %}{% if evidence.date_of_source %} · {{ evidence.date_of_source|date:"Y-m-d H:i" }}{% endif %}{% if evidence.flag %} · ⚑ flagged{% endif %}</p>
+      <h2 style="margin:.25rem 0 .5rem">{{ evidence.name }}</h2>
+      {% if evidence.notes %}<p class="notes" style="margin:0">{{ evidence.notes|urlize }}</p>{% endif %}
+      {% if evidence.serial_number %}<p class="help-text" style="margin:.5rem 0 0">Source: {{ evidence.serial_number|urlize }}</p>{% endif %}
+    </div>
+
+    <p class="question">For each hypothesis: <strong>if it were true, how likely is it you'd see this evidence?</strong>
+      Leave a row blank if you aren't qualified to judge.</p>
+    <p class="help-text">CC very consistent · C consistent · N neutral (could be read either way) · NA not applicable · I inconsistent · II very inconsistent</p>
+
+    {% for h, value in hypotheses %}
+    <div class="hyp-row">
+      <div>
+        <strong id="h{{ h.pk }}-label">{{ h.label }}</strong>
+        {% if h.description %}<div class="desc">{{ h.description }}</div>{% endif %}
+      </div>
+      <fieldset class="scale" aria-labelledby="h{{ h.pk }}-label">
+        {% for code, label in rating_choices %}
+        <label title="{{ label }}"><input type="radio" name="h{{ h.pk }}" value="{{ code }}" {% if code == value %}checked{% endif %}><span>{{ code }}</span></label>
+        {% endfor %}
+        <label title="Not rated"><input type="radio" name="h{{ h.pk }}" value="" {% if not value %}checked{% endif %}><span>–</span></label>
+      </fieldset>
+    </div>
+    {% endfor %}
+
+    <details style="margin-top:1rem">
+      <summary>Credibility weight <span class="help-text">(optional)</span></summary>
+      <p class="help-text">How much should this item count? High doubles the effect of an inconsistent rating, Low halves it. Consider both the source's reliability and the information itself.</p>
+      <fieldset class="scale" aria-label="Credibility weight">
+        {% for code, label in weight_choices %}
+        <label><input type="radio" name="weight" value="{{ code }}" {% if code == weight %}checked{% endif %}><span>{{ label }}</span></label>
+        {% endfor %}
+      </fieldset>
+    </details>
+
+    {# "Next" comes first in the markup so pressing Enter moves forward; CSS shows it on the right. #}
+    <div class="assess-nav">
+      <span>
+        {% if is_last %}<button name="go" value="finish">Save and review →</button>
+        {% else %}<button name="go" value="next">Save and next →</button>{% endif %}
+      </span>
+      <span>{% if position > 1 %}<button name="go" value="prev" class="secondary">← Previous</button>{% endif %}</span>
+    </div>
+  </div>
+
+  <aside class="item-list">
+    <strong>Evidence</strong>
+    <ol>
+      {% for e, done in items %}
+      <li class="{% if e.pk == evidence.pk %}current{% endif %}{% if done %} done{% endif %}">
+        {% if e.pk == evidence.pk %}{{ e.name }}
+        {% else %}<button class="link" name="go" value="{{ e.pk }}">{{ e.name }}</button>{% endif %}
+        {% if done %}<span class="help-text">✓</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="help-text">Jumping to another item saves this one first.</p>
+    <p><button class="link" name="go" value="finish">Save and finish…</button></p>
+  </aside>
+</div>
+</form>
+{% endblock %}

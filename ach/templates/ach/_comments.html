@@ -1,0 +1,10 @@
+<section id="discussion">
+  <h2>Discussion</h2>
+  {% for comment in comments %}{% include "ach/_comment.html" %}{% empty %}<p class="muted">No comments yet.</p>{% endfor %}
+  {% if role %}
+  <form method="post">{% csrf_token %}
+    {{ comment_form.body }}
+    <p style="margin-top:.5rem"><button>Post</button></p>
+  </form>
+  {% endif %}
+</section>

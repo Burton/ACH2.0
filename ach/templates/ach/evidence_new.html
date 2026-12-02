@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Enter evidence · {{ project.title }}{% endblock %}
+{% block content %}
+{% include "ach/_project_head.html" with tab="evidence" %}
+<p class="muted">“Evidence” means everything that bears on your judgment: reporting, assumptions, logical deductions, and the absence of things you'd expect to see if a hypothesis were true. <a href="{% url 'help_page' 'evidence' %}">More on choosing evidence</a>.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1.5rem">
+  <form method="post" class="card">{% csrf_token %}
+    <h3 style="margin-top:0">Add one item</h3>
+    <input type="hidden" name="mode" value="single">
+    {{ single.as_p }}
+    <button>Save evidence</button>
+  </form>
+  <form method="post" class="card">{% csrf_token %}
+    <h3 style="margin-top:0">Paste from a spreadsheet</h3>
+    <input type="hidden" name="mode" value="multiple">
+    {{ multiple.as_p }}
+    <button>Save all</button>
+  </form>
+</div>
+<p><a href="{% url 'matrix_personal' project.pk %}?edit=1">Next: rate consistency in your matrix →</a></p>
+{% endblock %}

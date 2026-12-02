@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Who else is using this?{% endblock %}
+{% block content %}
+<p class="help-text"><a href="{{ evidence.get_absolute_url }}">← {{ evidence.name }}</a></p>
+<h1>Who else is using this source?</h1>
+<p class="muted">Other projects you can see whose evidence cites <strong>{{ evidence.serial_number }}</strong>. Analysts working from the same documents may be worth talking to.</p>
+<ul class="project-list">
+  {% for e in matches %}
+  <li><a href="{{ e.get_absolute_url }}">{{ e.name }}</a>
+    <div class="meta">in <a href="{{ e.project.get_absolute_url }}">{{ e.project.title }}</a> (owner {{ e.project.owner.username }})</div></li>
+  {% empty %}<li class="muted">No other projects you can see use it.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

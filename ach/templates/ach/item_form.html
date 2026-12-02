@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ kind }}{% endblock %}
+{% block content %}
+<div class="form-narrow">
+  <p class="help-text"><a href="{{ project.get_absolute_url }}">{{ project.title }}</a></p>
+  <h1>Edit {{ kind }}</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button>Save changes</button> <a href="{{ item.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

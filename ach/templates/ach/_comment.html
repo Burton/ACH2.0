@@ -1,0 +1,16 @@
+<div class="comment" id="comment-{{ comment.pk }}">
+  <div class="by"><strong>{{ comment.user.get_full_name|default:comment.user.username }}</strong> · {{ comment.created|date:"M j, Y H:i" }}</div>
+  <div class="body">{{ comment.body }}</div>
+  {% if role %}
+  <details class="no-print"><summary class="help-text">Reply</summary>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="parent" value="{{ comment.pk }}">
+      <textarea name="body" rows="2" required></textarea>
+      <p style="margin-top:.25rem"><button class="secondary">Reply</button></p>
+    </form>
+  </details>
+  {% endif %}
+  {% if comment.children %}
+  <div class="replies">{% for comment in comment.children %}{% include "ach/_comment.html" %}{% endfor %}</div>
+  {% endif %}
+</div>

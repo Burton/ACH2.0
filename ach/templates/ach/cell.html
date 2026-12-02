@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ evidence.name }} × {{ hypothesis.label }}{% endblock %}
+{% block content %}
+{% include "ach/_project_head.html" with tab="" %}
+<h2 style="margin-top:0">How consistent is this evidence with this hypothesis?</h2>
+<dl class="details">
+  <dt>Evidence</dt><dd><a href="{{ evidence.get_absolute_url }}">{{ evidence.name }}</a></dd>
+  <dt>Hypothesis</dt><dd><a href="{{ hypothesis.get_absolute_url }}">{{ hypothesis.label }}</a></dd>
+</dl>
+<h3>Ratings</h3>
+<table class="matrix" style="width:auto">
+  {% for m, code, label in member_ratings %}
+  <tr><td>{{ m.get_full_name|default:m.username }}</td><td class="rating {% if code %}r-{{ code }}{% endif %}">{{ label }}</td></tr>
+  {% empty %}<tr><td class="muted">No members yet.</td></tr>
+  {% endfor %}
+</table>
+{% include "ach/_comments.html" %}
+{% endblock %}

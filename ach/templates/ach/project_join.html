@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<h1>{{ project.title }}</h1>
+{% if project.description %}<p class="question">{{ project.description }}</p>{% endif %}
+<p class="muted">Owner: {{ project.owner.username }}</p>
+<div class="card">
+  <p>This project is private. Members can see its hypotheses, evidence and matrices.</p>
+  {% if requested %}
+    <p><strong>Your request to join is waiting for the owner's approval.</strong></p>
+  {% else %}
+  <form method="post" action="{% url 'project_join' project.pk %}">{% csrf_token %}
+    <button>{% if project.open_membership %}Join this project{% else %}Request to join{% endif %}</button>
+  </form>
+  <p class="help-text">Only join if you intend to complete your personal matrix. Members who never rate dilute the group's results.</p>
+  {% endif %}
+</div>
+{% endblock %}

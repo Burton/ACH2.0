@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+{% if matrix.kind == "personal" %}{% include "ach/_project_head.html" with tab="personal" %}
+{% elif matrix.kind == "group" %}{% include "ach/_project_head.html" with tab="group" %}
+{% else %}{% include "ach/_project_head.html" with tab="" %}{% endif %}
+
+<div style="display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:baseline">
+  <h2 style="margin:0">
+    {% if matrix.kind == "personal" %}Your matrix
+    {% elif matrix.kind == "group" %}Group matrix
+    {% elif matrix.kind == "user" %}{{ analyst.get_full_name|default:analyst.username }}'s matrix
+    {% else %}Comparing {{ compare_a.username }} and {{ compare_b.username }}{% endif %}
+  </h2>
+  {% if matrix.kind == "personal" %}
+    {% if editing %}
+      {% if first_pass_done %}<a class="button" href="{% querystring edit=None %}">Done rating</a>
+      {% else %}<a class="button" href="{% url 'assess_finish' project.pk %}">Done rating</a>{% endif %}
+      <span class="help-text">Each rating saves the moment you choose it. Work <strong>across</strong> each row: for every hypothesis, ask “if this were true, would I expect to see this evidence?” Scores are hidden while you rate, so each item is judged on its own merits.</span>
+    {% elif first_pass_done %}
+      <a class="button" href="{% url 'assess' project.pk %}">Rate evidence</a>
+      <a class="button secondary" href="{% querystring edit=1 %}">Edit in the grid</a>
+    {% endif %}
+  {% elif matrix.kind == "group" %}
+    <span class="help-text">Shows how much the {{ members|length }} member{{ members|length|pluralize }} agree on each cell. Hover a cell to see each person's rating, or click it to discuss.</span>
+  {% endif %}
+  <a href="#" onclick="window.print();return false" class="no-print">Print</a>
+</div>
+
+{% if matrix.kind == "personal" and not first_pass_done %}
+<div class="card first-pass" style="margin-top:1rem">
+  <h3 style="margin-top:0">Your first pass</h3>
+  {% if progress.cells_total %}
+  <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ progress.cells_total }}" aria-valuenow="{{ progress.cells_rated }}">
+    <span style="width: {% widthratio progress.cells_rated progress.cells_total 100 %}%"></span>
+  </div>
+  <p class="help-text">{{ progress.cells_rated }} of {{ progress.cells_total }} cells rated · {{ progress.items_done }} of {{ progress.items_total }} items complete</p>
+  {% endif %}
+  <p>Rate each item of evidence against every hypothesis on your own. Scores, the group matrix and other members' ratings stay hidden until you finish, so your judgments aren't shaped by how they move the results or by what your colleagues think.</p>
+  <p>
+    {% if progress.cells_total %}
+    <a class="button" href="{% url 'assess' project.pk %}">{% if progress.cells_rated %}Continue rating{% else %}Start rating{% endif %}</a>
+    {% if not editing %}<a href="{% querystring edit=1 %}">or rate in the grid</a>{% endif %}
+    {% else %}<span class="muted">Rating can start once the project has hypotheses and evidence.</span>{% endif %}
+  </p>
+</div>
+{% endif %}
+
+<div class="matrix-tools no-print" style="margin-top:1rem">
+  <details>
+    <summary>Sort and columns</summary>
+    <form method="get">
+      {% if editing %}<input type="hidden" name="edit" value="1">{% endif %}
+      {% if compare_a %}<input type="hidden" name="a" value="{{ compare_a.username }}"><input type="hidden" name="b" value="{{ compare_b.username }}">{% endif %}
+      <p><label for="hsort">Hypotheses</label>
+        <select name="hsort" id="hsort">
+          {% for key, label in hypothesis_sorts %}{% if not blind or key == "added" or key == "alpha" %}<option value="{{ key }}" {% if key == matrix.hypothesis_sort %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+        </select></p>
+      <p><label for="esort1">Evidence, sorted by</label>
+        <select name="esort1" id="esort1">
+          {% for key, label in evidence_sorts %}{% if not blind or key != "diag" %}<option value="{{ key }}" {% if key == esort1.0 %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+        </select>
+        <select name="edir1" aria-label="direction"><option value="asc">ascending</option><option value="desc" {% if esort1.1 %}selected{% endif %}>descending</option></select></p>
+      <p><label for="esort2">then by</label>
+        <select name="esort2" id="esort2">
+          <option value="">(nothing)</option>
+          {% for key, label in evidence_sorts %}{% if not blind or key != "diag" %}<option value="{{ key }}" {% if key == esort2.0 %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+        </select>
+        <select name="edir2" aria-label="direction"><option value="asc">ascending</option><option value="desc" {% if esort2.1 %}selected{% endif %}>descending</option></select></p>
+      <p><label>Show columns</label>
+        {% for key, label in optional_columns %}{% if not blind or key != "diag" %}
+          <label><input type="checkbox" name="cols" value="{{ key }}" {% if key in matrix.columns %}checked{% endif %}> {{ label }}</label>&nbsp;
+        {% endif %}{% endfor %}
+        <input type="hidden" name="cols" value="">
+      </p>
+      <button>Apply</button>
+    </form>
+  </details>
+
+  {% if members|length > 1 and first_pass_done %}
+  <details>
+    <summary>Other matrices</summary>
+    <p style="margin:.5rem 0">See one member's ratings:
+      {% for m in members %}<a href="{% url 'matrix_user' project.pk m.username %}">{{ m.username }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+    <form method="get" action="{% url 'matrix_compare' project.pk %}">
+      Compare
+      <select name="a" aria-label="first analyst">{% for m in members %}<option {% if m == user %}selected{% endif %}>{{ m.username }}</option>{% endfor %}</select>
+      with
+      <select name="b" aria-label="second analyst">{% for m in members %}<option {% if m == compare_default_b %}selected{% endif %}>{{ m.username }}</option>{% endfor %}</select>
+      <button class="secondary">Compare</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
+
+{% if not matrix.hypotheses or not matrix.rows %}
+<div class="card">
+  {% if not matrix.hypotheses %}
+    <p>No hypotheses yet.
+    {% if role == "owner" %}<a href="{% url 'hypothesis_new' project.pk %}">Enter the hypotheses</a>: every reasonable explanation, including unlikely ones and deception.
+    {% else %}The project owner enters them.{% endif %}</p>
+  {% endif %}
+  {% if not matrix.rows %}
+    <p>No evidence yet.
+    {% if role == "owner" or role == "member" %}<a href="{% url 'evidence_new' project.pk %}">Enter evidence and arguments</a>, including assumptions, logical deductions and the absence of evidence you'd expect to see.{% endif %}</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if matrix.hypotheses and matrix.rows %}
+<div class="matrix-wrap">
+<table class="matrix">
+  <thead>
+    <tr>
+      {% if "number" in matrix.columns %}<th>No.</th>{% endif %}
+      <th>Evidence</th>
+      {% if "type" in matrix.columns %}<th>Type</th>{% endif %}
+      {% if "date_of_source" in matrix.columns %}<th>Date/time</th>{% endif %}
+      {% if "code" in matrix.columns %}<th>Code</th>{% endif %}
+      {% if "flag" in matrix.columns %}<th>Flag</th>{% endif %}
+      {% if "weight" in matrix.columns and matrix.users|length == 1 %}<th>Cred. weight</th>{% endif %}
+      {% if "diag" in matrix.columns %}<th title="How much this item separates the hypotheses. Higher is more diagnostic.">Diag.</th>{% endif %}
+      {% for h, score in matrix.scored_hypotheses %}
+      <th class="hyp"><a href="{{ h.get_absolute_url }}" title="{{ h.description }}">{{ h.label }}</a>
+        {% if not blind %}<span class="score" title="Weighted Inconsistency Score. Lower means fewer reasons to reject this hypothesis.">{{ score|floatformat:"-1" }}</span>{% endif %}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in matrix.rows %}
+    <tr>
+      {% if "number" in matrix.columns %}<td class="small">{{ row.evidence.number }}</td>{% endif %}
+      <td class="evidence-name"><a href="{{ row.evidence.get_absolute_url }}" title="{{ row.evidence.notes|truncatechars:400 }}">{{ row.evidence.name }}</a></td>
+      {% if "type" in matrix.columns %}<td class="small">{{ row.evidence.type }}</td>{% endif %}
+      {% if "date_of_source" in matrix.columns %}<td class="small">{{ row.evidence.date_of_source|date:"Y-m-d H:i"|default:"" }}</td>{% endif %}
+      {% if "code" in matrix.columns %}<td class="small">{{ row.evidence.code }}</td>{% endif %}
+      {% if "flag" in matrix.columns %}<td class="small">{% if row.evidence.flag %}⚑{% endif %}</td>{% endif %}
+      {% if "weight" in matrix.columns and matrix.users|length == 1 %}
+        {% if editing %}{% include "ach/_weight_select.html" with evidence=row.evidence weight=row.weight|stringformat:"g" %}
+        {% else %}<td class="small">{{ row.weight_label }}</td>{% endif %}
+      {% endif %}
+      {% if "diag" in matrix.columns %}<td class="small">{{ row.diag|floatformat:"-1" }}</td>{% endif %}
+      {% for cell in row.cells %}
+        {% if editing %}
+          {% include "ach/_rating_select.html" with evidence=row.evidence hypothesis=cell.hypothesis value=cell.value %}
+        {% elif cell.group %}
+          <td class="rating {% if cell.group.level %}g-{{ cell.group.level }}{% endif %}" title="{% for name, label in cell.by_user %}{{ name }}: {{ label }}&#10;{% endfor %}">
+            <a href="{% url 'cell' project.pk row.evidence.pk cell.hypothesis.pk %}">{% if cell.group.level %}{{ cell.group.label }}{% if cell.group.consensus_value %} · {{ cell.group.consensus_value }}{% endif %}{% else %}<span class="muted">·</span>{% endif %}</a>
+          </td>
+        {% else %}
+          <td class="rating {% if cell.value %}r-{{ cell.value }}{% endif %}">{% if first_pass_done %}<a href="{% url 'cell' project.pk row.evidence.pk cell.hypothesis.pk %}">{{ cell.value|default:"·" }}</a>{% else %}{{ cell.value|default:"·" }}{% endif %}</td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="legend">
+  {% if matrix.users|length == 1 %}
+    <span style="background:var(--cc)">CC very consistent</span>
+    <span style="background:var(--c)">C consistent</span>
+    <span style="background:var(--n)">N neutral</span>
+    <span style="background:var(--na)">NA not applicable</span>
+    <span style="background:var(--i)">I inconsistent</span>
+    <span style="background:var(--ii)">II very inconsistent</span>
+  {% else %}
+    <span style="background:var(--c)">Consensus</span>
+    <span style="background:var(--mild)">Mild dispute</span>
+    <span style="background:var(--large)">Large dispute</span>
+    <span style="background:var(--extreme)">Extreme dispute</span>
+  {% endif %}
+</div>
+{% if not blind %}<p class="help-text">The number under each hypothesis is its Weighted Inconsistency Score: I counts 1, II counts 2, multiplied by the credibility weight (High 2, Medium 1, Low 0.5){% if matrix.users|length > 1 %}, summed across these analysts{% endif %}. The most likely hypothesis is the one with the <strong>lowest</strong> score, but the final judgment is yours, not the software's.</p>{% endif %}
+{% endif %}
+{% endblock %}

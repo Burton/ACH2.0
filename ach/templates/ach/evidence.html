@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ evidence.name }} · {{ project.title }}{% endblock %}
+{% block content %}
+{% include "ach/_project_head.html" with tab="" %}
+<p class="help-text">Evidence #{{ evidence.number }}</p>
+<h2 style="margin-top:0">{{ evidence.name }}{% if evidence.flag %} ⚑{% endif %}</h2>
+{% if evidence.notes %}<p class="notes">{{ evidence.notes|urlize }}</p>{% endif %}
+<dl class="details">
+  {% if evidence.type %}<dt>Type</dt><dd>{{ evidence.get_type_display }}</dd>{% endif %}
+  {% if evidence.date_of_source %}<dt>Date/time</dt><dd>{{ evidence.date_of_source|date:"Y-m-d H:i" }}</dd>{% endif %}
+  {% if evidence.code %}<dt>Code</dt><dd>{{ evidence.code }}</dd>{% endif %}
+  {% if evidence.serial_number %}<dt>Serial no. / URL</dt><dd>{{ evidence.serial_number|urlize }}
+    {% if same_source_count %} · <a href="{% url 'same_source' project.pk evidence.pk %}">Who else is using this? ({{ same_source_count }})</a>{% endif %}</dd>{% endif %}
+  <dt>Added</dt><dd>{{ evidence.created|date:"M j, Y" }}{% if evidence.created_by %} by {{ evidence.created_by.username }}{% endif %}</dd>
+</dl>
+{% if role == "owner" or role == "member" %}
+<p><a href="{% url 'evidence_edit' project.pk evidence.pk %}">Edit evidence</a>
+  {% if role == "owner" %} · <a href="{% url 'evidence_delete' project.pk evidence.pk %}" style="color:var(--danger)">Delete evidence</a>{% endif %}</p>
+<p class="help-text">Notes and details are shared: editing them changes them for every member.</p>
+{% endif %}
+{% include "ach/_comments.html" %}
+{% endblock %}

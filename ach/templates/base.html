@@ -1,0 +1,42 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ACH{% endblock %} · Open Source ACH</title>
+  <link rel="stylesheet" href="{% static 'ach/ach.css' %}">
+  <script src="{% static 'ach/htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <header class="site">
+    <a class="brand" href="{% url 'home' %}">Open Source <strong>ACH</strong></a>
+    <nav>
+      {% if user.is_authenticated %}
+        <a href="{% url 'home' %}">Projects</a>
+        <a href="{% url 'project_new' %}">New project</a>
+      {% endif %}
+      <a href="{% url 'help' %}">Help</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'account' %}">{{ user.username }}</a>
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="link">Sign out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Sign in</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="{% block main_class %}{% endblock %}">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site">
+    Open Source ACH is free software under the GNU GPL v3. Based on the method in Richards J. Heuer Jr.,
+    <a href="https://www.cia.gov/resources/csi/static/Pyschology-of-Intelligence-Analysis.pdf">Psychology of Intelligence Analysis</a>, chapter 8.
+  </footer>
+</body>
+</html>

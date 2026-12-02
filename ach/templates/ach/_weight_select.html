@@ -1,0 +1,7 @@
+<td class="small{% if saved %} saved{% endif %}">
+  <select name="weight" aria-label="Credibility weight of {{ evidence.name }}"
+          hx-post="{% url 'set_weight' project.pk %}" hx-trigger="change" hx-target="closest td" hx-swap="outerHTML"
+          hx-vals='{"evidence": "{{ evidence.pk }}"}'>
+    {% for code, label in weight_choices %}<option value="{{ code }}" {% if code == weight %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+</td>

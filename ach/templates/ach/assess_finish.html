@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Review · {{ project.title }}{% endblock %}
+{% block content %}
+{% include "ach/_project_head.html" with tab="personal" %}
+<div class="form-narrow">
+  <h2 style="margin-top:0">{% if first_pass_done %}Ratings saved{% else %}Finish your first pass{% endif %}</h2>
+  <div class="progress" aria-hidden="true"><span style="width: {% widthratio progress.cells_rated progress.cells_total 100 %}%"></span></div>
+  <p class="help-text">{{ progress.cells_rated }} of {{ progress.cells_total }} cells rated</p>
+
+  {% if incomplete %}
+  <p>These items still have hypotheses you haven't rated. That's fine if you don't feel qualified to judge them; otherwise, go back and fill them in.</p>
+  <ul>
+    {% for e in incomplete %}<li><a href="{% url 'assess_item' project.pk e.pk %}">{{ e.name }}</a></li>{% endfor %}
+  </ul>
+  {% else %}
+  <p>You've rated every item against every hypothesis.</p>
+  {% endif %}
+
+  {% if first_pass_done %}
+  <p><a class="button" href="{% url 'matrix_personal' project.pk %}">Back to your matrix</a></p>
+  {% else %}
+  <p>Before you finish, look back over your ratings: are you applying the same standard throughout? Once you finish, you'll see your scores, the group matrix and other members' ratings. You can still change any rating afterwards.</p>
+  <form method="post">{% csrf_token %}
+    <button>Finish first pass and show results</button>
+    <a href="{% url 'matrix_personal' project.pk %}?edit=1">Review in the grid</a>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

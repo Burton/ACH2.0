@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+  <h1>Your projects</h1>
+  <a class="button" href="{% url 'project_new' %}">New project</a>
+</div>
+
+{% if requests_to_me %}
+<div class="card">
+  <h3 style="margin-top:0">Requests to join your projects</h3>
+  <ul>
+    {% for r in requests_to_me %}
+    <li>{{ r.user.username }} wants to join <a href="{% url 'project_people' r.project.pk %}">{{ r.project.title }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if my_requests %}
+<p class="muted">Waiting for approval:
+  {% for r in my_requests %}<a href="{{ r.project.get_absolute_url }}">{{ r.project.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+</p>
+{% endif %}
+
+{% if my_projects %}
+<ul class="project-list">
+  {% for p, role in my_projects %}
+  <li>
+    <a href="{{ p.get_absolute_url }}"><strong>{{ p.title }}</strong></a>
+    <span class="badge">{% if role == "owner" %}Owner{% elif role == "viewer" %}View-only{% else %}Member{% endif %}</span>
+    {% if p.description %}<div>{{ p.description|truncatewords:30 }}</div>{% endif %}
+    <div class="meta">Owner: {{ p.owner.username }} · created {{ p.created|date:"M j, Y" }}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="card">
+  <p>You aren't part of any projects yet. <a href="{% url 'project_new' %}">Start one</a>, or join one below.
+  New to the method? Read <a href="{% url 'help_page' 'what-is-ach' %}">What is ACH?</a></p>
+</div>
+{% endif %}
+
+{% if other_projects %}
+<h2>Other projects</h2>
+<ul class="project-list">
+  {% for p in other_projects %}
+  <li>
+    <a href="{{ p.get_absolute_url }}"><strong>{{ p.title }}</strong></a>
+    {% if p.public %}<span class="badge">Public</span>{% endif %}
+    {% if p.description %}<div>{{ p.description|truncatewords:30 }}</div>{% endif %}
+    <div class="meta">Owner: {{ p.owner.username }} · {% if p.open_membership %}open membership{% else %}join by request{% endif %}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

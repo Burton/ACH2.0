@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Enter hypotheses · {{ project.title }}{% endblock %}
+{% block content %}
+{% include "ach/_project_head.html" with tab="hypotheses" %}
+<p class="muted">Hypotheses should cover every reasonable possibility, including unlikely ones and deception, and be mutually exclusive: if one is true, the others are false. <a href="{% url 'help_page' 'hypotheses' %}">More on choosing hypotheses</a>.</p>
+{% if project.hypotheses.exists %}
+<p><strong>Current hypotheses:</strong>
+  {% for h in project.hypotheses.all %}<a href="{{ h.get_absolute_url }}">{{ h.label }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}
+</p>
+<p class="help-text">If members have already started rating, talk to them before adding a hypothesis. It can change how they read the others.</p>
+{% endif %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.5rem">
+  <form method="post" class="card">{% csrf_token %}
+    <h3 style="margin-top:0">Add one</h3>
+    <input type="hidden" name="mode" value="single">
+    {{ single.as_p }}
+    <button>Save hypothesis</button>
+  </form>
+  <form method="post" class="card">{% csrf_token %}
+    <h3 style="margin-top:0">Add several</h3>
+    <input type="hidden" name="mode" value="multiple">
+    {{ multiple.as_p }}
+    <button>Save all</button>
+  </form>
+</div>
+<p><a href="{% url 'evidence_new' project.pk %}">Next: enter evidence →</a></p>
+{% endblock %}

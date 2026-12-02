@@ -1,0 +1,27 @@
+<div class="project-head">
+  <h1>{{ project.title }}</h1>
+  {% if project.description %}<p class="question">{{ project.description }}</p>{% endif %}
+  {% if role == "viewer" or role is None %}
+  <form method="post" action="{% url 'project_join' project.pk %}" class="no-print">{% csrf_token %}
+    <button class="secondary">{% if project.open_membership %}Join this project{% else %}Request to join{% endif %}</button>
+    <span class="help-text">Joining gives you your own personal matrix to rate.</span>
+  </form>
+  {% endif %}
+</div>
+<nav class="tabs">
+  {% if role == "owner" or role == "member" %}
+  <a href="{% url 'matrix_personal' project.pk %}" {% if tab == "personal" %}class="active"{% endif %}>Your matrix</a>
+  {% endif %}
+  {% if first_pass_done is False %}
+  <a href="{% url 'matrix_group' project.pk %}" title="Unlocks when you finish your first pass">Group matrix 🔒</a>
+  {% else %}
+  <a href="{% url 'matrix_group' project.pk %}" {% if tab == "group" %}class="active"{% endif %}>Group matrix</a>
+  {% endif %}
+  {% if role == "owner" %}
+  <a href="{% url 'hypothesis_new' project.pk %}" {% if tab == "hypotheses" %}class="active"{% endif %}>Enter hypotheses</a>
+  {% endif %}
+  {% if role == "owner" or role == "member" %}
+  <a href="{% url 'evidence_new' project.pk %}" {% if tab == "evidence" %}class="active"{% endif %}>Enter evidence</a>
+  {% endif %}
+  <a href="{% url 'project_people' project.pk %}" {% if tab == "people" %}class="active"{% endif %}>People &amp; settings</a>
+</nav>

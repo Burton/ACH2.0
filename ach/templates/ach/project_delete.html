@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete project{% endblock %}
+{% block content %}
+<div class="form-narrow">
+  <h1>Delete “{{ project.title }}”?</h1>
+  <p>This permanently deletes the project's hypotheses, evidence, every member's ratings and all discussion. It can't be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <p><label for="confirm_title">Type the project title to confirm</label>
+    <input id="confirm_title" name="confirm_title" autocomplete="off"></p>
+    <button class="danger">Delete project</button>
+    <a href="{% url 'project_people' project.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

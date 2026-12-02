@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ kind }}{% endblock %}
+{% block content %}
+<div class="form-narrow">
+  <h1>Delete this {{ kind }}?</h1>
+  <p><strong>{{ item }}</strong></p>
+  <p>Every member's ratings for it and its discussion will be deleted too. This can't be undone.</p>
+  <form method="post">{% csrf_token %}
+    <button class="danger">Delete {{ kind }}</button> <a href="{{ item.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

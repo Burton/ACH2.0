@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}People · {{ project.title }}{% endblock %}
+{% block content %}
+{% include "ach/_project_head.html" with tab="people" %}
+
+<dl class="details">
+  <dt>Owner</dt><dd>{{ project.owner.get_full_name|default:project.owner.username }}</dd>
+  <dt>Visibility</dt><dd>{% if project.public %}Anyone with an account can view the matrices{% else %}Only members and view-only members can see the analysis{% endif %}</dd>
+  <dt>Membership</dt><dd>{% if project.open_membership %}Open: anyone can join{% else %}By request: the owner approves each member{% endif %}</dd>
+  {% if project.keywords %}<dt>Keywords</dt><dd>{{ project.keywords }}</dd>{% endif %}
+  <dt>Created</dt><dd>{{ project.created|date:"M j, Y" }}</dd>
+</dl>
+{% if is_owner %}<p><a href="{% url 'project_edit' project.pk %}">Edit project details and privacy</a></p>{% endif %}
+
+{% if is_owner and join_requests %}
+<h2>Requests to join</h2>
+<ul>
+  {% for r in join_requests %}
+  <li>{{ r.user.get_full_name|default:r.user.username }} ({{ r.user.username }}), {{ r.created|timesince }} ago
+    <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="request" value="{{ r.pk }}">
+      <button name="action" value="approve">Approve</button>
+      <button name="action" value="deny" class="secondary">Deny</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h2>Members</h2>
+<p class="help-text">Each member has a personal matrix. Their ratings make up the group matrix.</p>
+<ul>
+  {% for m in members %}
+  <li>
+    <a href="{% url 'matrix_user' project.pk m.username %}">{{ m.get_full_name|default:m.username }}</a>
+    {% if m.pk == project.owner_id %}<span class="badge">Owner</span>{% endif %}
+    {% if is_owner and m.pk != project.owner_id %}
+    <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="user" value="{{ m.pk }}">
+      <button class="link" name="action" value="remove">remove</button></form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+
+<h2>View-only members</h2>
+<p class="help-text">People who can see a private project without having a matrix of their own, such as a supervisor.</p>
+{% if viewers %}
+<ul>
+  {% for v in viewers %}
+  <li>{{ v.get_full_name|default:v.username }}
+    {% if is_owner %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="user" value="{{ v.pk }}">
+      <button class="link" name="action" value="remove">remove</button></form>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="muted">None.</p>{% endif %}
+
+{% if is_owner %}
+<form method="post" class="form-narrow">{% csrf_token %}
+  <input type="hidden" name="action" value="invite">
+  {{ invite_form.as_p }}
+  <button>Add view-only member</button>
+</form>
+
+<h2>Transfer ownership</h2>
+{% if transfer_form.fields.new_owner.queryset.exists %}
+<form method="post" class="form-narrow">{% csrf_token %}
+  <input type="hidden" name="action" value="transfer">
+  {{ transfer_form.as_p }}
+  <p class="help-text">You'll stay on as a regular member.</p>
+  <button>Transfer</button>
+</form>
+{% else %}<p class="muted">Another member has to join before you can hand the project over.</p>{% endif %}
+{% endif %}
+
+<h2>Other actions</h2>
+<ul class="no-print">
+  {% if role == "owner" or role == "member" %}
+  <li><form method="post" action="{% url 'project_duplicate' project.pk %}" class="inline">{% csrf_token %}
+    <button class="link">Duplicate as a private solo project</button></form>
+    <span class="help-text">copies the hypotheses, evidence and your own ratings</span></li>
+  {% endif %}
+  {% if role == "member" or role == "viewer" %}
+  <li><form method="post" action="{% url 'project_leave' project.pk %}" class="inline">{% csrf_token %}
+    <button class="link">Leave this project</button></form>
+    <span class="help-text">your ratings are kept in case you return</span></li>
+  {% endif %}
+  {% if is_owner %}<li><a href="{% url 'project_delete' project.pk %}" style="color:var(--danger)">Delete this project</a></li>{% endif %}
+</ul>
+{% endblock %}

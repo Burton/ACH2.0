@@ -1,0 +1,8 @@
+<td class="rating {% if value %}r-{{ value }}{% endif %}{% if saved %} saved{% endif %}">
+  <select name="value" aria-label="Rating of {{ evidence.name }} against {{ hypothesis.label }}"
+          hx-post="{% url 'rate' project.pk %}" hx-trigger="change" hx-target="closest td" hx-swap="outerHTML"
+          hx-vals='{"evidence": "{{ evidence.pk }}", "hypothesis": "{{ hypothesis.pk }}"}'>
+    <option value="" {% if not value %}selected{% endif %}>–</option>
+    {% for code, label in rating_choices %}<option value="{{ code }}" {% if code == value %}selected{% endif %}>{{ code }} · {{ label }}</option>{% endfor %}
+  </select>
+</td>

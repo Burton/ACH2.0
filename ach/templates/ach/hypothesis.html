@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ hypothesis.label }} · {{ project.title }}{% endblock %}
+{% block content %}
+{% include "ach/_project_head.html" with tab="" %}
+<p class="help-text">Hypothesis</p>
+<h2 style="margin-top:0">{{ hypothesis.label }}</h2>
+{% if hypothesis.description %}<p class="notes">{{ hypothesis.description }}</p>{% endif %}
+<p class="help-text">Added {{ hypothesis.created|date:"M j, Y" }}{% if hypothesis.created_by %} by {{ hypothesis.created_by.username }}{% endif %}</p>
+{% if role == "owner" %}
+<p><a href="{% url 'hypothesis_edit' project.pk hypothesis.pk %}">Edit hypothesis</a> ·
+   <a href="{% url 'hypothesis_delete' project.pk hypothesis.pk %}" style="color:var(--danger)">Delete hypothesis</a></p>
+{% endif %}
+{% include "ach/_comments.html" %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="form-narrow">
+  <h1>Sign in</h1>
+  <p class="muted">Analysis of Competing Hypotheses: a structured way to weigh evidence against every reasonable explanation, alone or as a team.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button>Sign in</button>
+  </form>
+  <p><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+  {% if allow_signup %}<p>New here? <a href="{% url 'signup' %}">Create an account</a>.</p>{% endif %}
+</div>
+{% endblock %}
